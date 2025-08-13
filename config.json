@@ -1,0 +1,73 @@
+{
+  "log": {
+    "loglevel": "warning"
+  },
+  "inbounds": [
+    {
+      "port": 10808,
+      "listen": "127.0.0.1",
+      "protocol": "socks",
+      "settings": {
+        "auth": "noauth",
+        "udp": true
+      }
+    },
+    {
+      "port": 10809,
+      "listen": "127.0.0.1",
+      "protocol": "http",
+      "settings": {
+        "timeout": 360
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "protocol": "http",
+      "settings": {
+        "servers": [
+          {
+            "address": "192.168.148.132",
+            "port": 8888,
+            "users": [
+              {
+                "user": "h2hFbyvlwh",
+                "pass": "x4xueccun2"
+              }
+            ]
+          }
+        ]
+      },
+      "remarks": "http",
+      "tag": "http"
+    },
+    { "tag": "block", "protocol": "blackhole", "settings": {} }
+  ],
+
+  "routing": {
+    "domainStrategy": "AsIs",
+    "rules": [
+      {
+        "type": "field",
+        "ip": ["geoip:private"],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "regexp:.*\\.mozilla\\.(org|net|com)$",
+          "mozilla.org",
+          "mozilla.net",
+          "mozilla.com"
+        ],
+        "outboundTag": "block"
+      },
+      {
+        "type": "field",
+        "port": "80,443",
+        "network": "tcp",
+        "outboundTag": "http"
+      }
+    ]
+  }
+}
